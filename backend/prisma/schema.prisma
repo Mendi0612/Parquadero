@@ -1,0 +1,58 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model tb_cursos {
+  id_curso     Int            @id @default(autoincrement())
+  titulo       String
+  descripcion  String?
+  modulo       String?
+  duracion     Int?
+  tb_insignias tb_insignias[]
+  tb_progreso  tb_progreso[]
+}
+
+model tb_insignias {
+  id_insignia         Int                   @id @default(autoincrement())
+  imagen              String
+  id_curso            Int
+  tb_cursos           tb_cursos             @relation(fields: [id_curso], references: [id_curso], onDelete: NoAction, onUpdate: NoAction)
+  tb_usuario_insignia tb_usuario_insignia[]
+}
+
+model tb_progreso {
+  id_progreso       Int        @id @default(autoincrement())
+  id_usuario        Int
+  id_curso          Int
+  estado            String
+  fecha_actualizado DateTime?  @default(now())
+  fecha_inicio      DateTime?
+  tb_usuario        tb_usuario @relation(fields: [id_usuario], references: [Id_usuario], onDelete: NoAction, onUpdate: NoAction)
+  tb_cursos         tb_cursos  @relation(fields: [id_curso], references: [id_curso], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model tb_usuario {
+  Id_usuario          Int                   @id @default(autoincrement())
+  Nombre              String
+  Email               String                @unique(map: "sqlite_autoindex_tb_usuario_1")
+  Password            String
+  Fecha_Registro      DateTime?             @default(now())
+  tb_progreso         tb_progreso[]
+  tb_usuario_insignia tb_usuario_insignia[]
+}
+
+model tb_usuario_insignia {
+  id_usuario     Int
+  id_insignia    Int
+  fecha_obtenida DateTime?    @default(now())
+  fecha_inicio   DateTime?
+  tb_insignias   tb_insignias @relation(fields: [id_insignia], references: [id_insignia], onDelete: NoAction, onUpdate: NoAction)
+  tb_usuario     tb_usuario   @relation(fields: [id_usuario], references: [Id_usuario], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([id_usuario, id_insignia])
+}
