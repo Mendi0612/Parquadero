@@ -64,7 +64,11 @@ export const login = async (req, res) => {
     console.log("Usuario logeado:", usuario);
     res.json({
       message: "Login exitoso",
-      usuario,
+      usuario: {
+        Id_usuario: usuario.Id_usuario,
+        Nombre: usuario.Nombre,
+        Email: usuario.Email
+      },
     });
   } catch (error) {
     // 5. Manejo de errores inesperados
