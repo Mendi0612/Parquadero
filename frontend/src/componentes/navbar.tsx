@@ -1,6 +1,13 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 function Navbar() {
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    localStorage.removeItem("usuario"); // 🔑 Borrar usuario guardado
+    navigate("/login"); // 🔄 Redirigir al login
+  };
+
   return (
     <nav className="navbar navbar-expand-lg navbar-dark bg-dark">
       <div className="container-fluid">
@@ -23,7 +30,7 @@ function Navbar() {
           <ul className="navbar-nav ms-auto">
             <li className="nav-item">
               <Link className="nav-link" to="/home">
-                home
+                Home
               </Link>
             </li>
             <li className="nav-item">
@@ -37,9 +44,18 @@ function Navbar() {
               </Link>
             </li>
             <li className="nav-item">
-              <Link className="nav-link" to="/Insignias">
+              <Link className="nav-link" to="/insignias">
                 Insignias logradas
               </Link>
+            </li>
+            {/* 🔴 Botón de cerrar sesión */}
+            <li className="nav-item">
+              <button
+                className="btn btn-outline-danger ms-3"
+                onClick={handleLogout}
+              >
+                Cerrar sesión
+              </button>
             </li>
           </ul>
         </div>

@@ -15,7 +15,7 @@ function Inicio() {
               width="60"
               className="me-3"
             />
-            <h2 className="mb-0">Escuela de Programación 🧑🏻‍💻</h2>
+            <h2 className="mb-0">Escuela de Programación  🧑🏻‍💻</h2>
           </div>
 
           {/* Logo Derecho */}

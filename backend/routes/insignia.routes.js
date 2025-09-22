@@ -1,12 +1,13 @@
 import { Router } from "express";
 import {crearInsignia,listarInsignias,asignarInsigniaAUsuario,listarInsigniasDeUsuario} from "../controllers/insignias.controllers.js";
+import { uploadInsignia } from "../insignias/uploadInsignias.js";
 
 const router = Router();
 
-// Crear insignia
-router.post("/insignias", crearInsignia);
+// Crear insignia con imagen
+router.post("/insignias", uploadInsignia.single("imagen"), crearInsignia);
 
-// Listar todas
+// Listar todas las insignias
 router.get("/insignias", listarInsignias);
 
 // Asignar insignia a usuario

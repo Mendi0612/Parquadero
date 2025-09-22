@@ -1,52 +1,53 @@
-import crypto from "crypto";
 import { PrismaClient } from "@prisma/client";
+import crypto from "crypto";
 
 const prisma = new PrismaClient();
 
-// Función para encriptar contraseñas
-function hashPassword(password) {
+// función para encriptar la contraseña antes de guardarla
+function encriptarPassword(password) {
   const salt = crypto.randomBytes(16).toString("hex");
-  const iterations = 100000;
-  const hash = crypto.pbkdf2Sync(password, Buffer.from(salt, "hex"), iterations, 64, "sha256");
+  const iterations = 1000;
+  const keylen = 64;
 
-  return `pbkdf2$${iterations}$${salt}$${hash.toString("hex")}`;
+  const hash = crypto
+    .pbkdf2Sync(password, Buffer.from(salt, "hex"), iterations, keylen, "sha256")
+    .toString("hex");
+
+  return `pbkdf2$${iterations}$${salt}$${hash}`;
 }
 
+// Controlador
 export const CrearUser = async (req, res) => {
-  const { nombre, email, password } = req.body;
+  const { Nombre, Email, Password } = req.body;
 
   try {
-    // Revisar si ya existe el usuario
+    // Verificar si ya existe un usuario con ese correo
     const existe = await prisma.tb_usuario.findUnique({
-      where: { Email: email },
+      where: { Email },
     });
 
     if (existe) {
-      return res.status(400).json({ message: "Correo ya registrado" });
+      return res.status(400).json({ message: "El correo ya está registrado" });
     }
 
     // Encriptar contraseña
-    const contraseñaSegura = hashPassword(password);
+    const passwordHash = encriptarPassword(Password);
 
-    // 3️⃣ Crear usuario (Prisma inserta fecha automáticamente por @default(now()))
+    // Crear usuario en la DB
     const nuevoUsuario = await prisma.tb_usuario.create({
       data: {
-        Nombre: nombre,
-        Email: email,
-        Password: contraseñaSegura,
+        Nombre,
+        Email,
+        Password: passwordHash,
       },
     });
 
-    // 4️⃣ Respuesta
     return res.status(201).json({
-      message: "Usuario registrado correctamente",
+      message: "Usuario creado correctamente",
       usuario: nuevoUsuario,
     });
   } catch (error) {
-    console.error("❌ Error en CrearUser:", error);
-    return res.status(500).json({
-      message: "Error con el servidor",
-      error: error.message,
-    });
+    console.error("Error en CrearUser:", error);
+    return res.status(500).json({ message: "Error en el servidor" });
   }
 };

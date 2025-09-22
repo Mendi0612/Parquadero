@@ -4,19 +4,29 @@ const prisma = new PrismaClient();
 
 // Crear una nueva insignia ligada a un curso
 export const crearInsignia = async (req, res) => {
-  const { imagen, id_curso } = req.body;
-
   try {
+    const { id_curso } = req.body;
+
+    if (!req.file) {
+      return res.status(400).json({ message: "Debes subir una imagen (campo 'imagen')" });
+    }
+
+    // Guardar ruta relativa de la imagen
+    const imagenPath = `/insignias/${req.file.filename}`;
+
     const nuevaInsignia = await prisma.tb_insignias.create({
       data: {
-        imagen,
-        id_curso,
+        imagen: imagenPath,
+        id_curso: parseInt(id_curso, 10),
       },
     });
 
     return res.status(201).json({
       message: "Insignia creada correctamente",
-      insignia: nuevaInsignia,
+      insignia: {
+        ...nuevaInsignia,
+        imagen: `${req.protocol}://${req.get("host")}${imagenPath}`, // URL completa
+      },
     });
   } catch (error) {
     console.error("Error en crearInsignia:", error);
@@ -45,9 +55,9 @@ export const asignarInsigniaAUsuario = async (req, res) => {
   const { id_usuario, id_insignia } = req.body;
 
   try {
-    // verificar si ya tiene esa insignia
+    // Verificar si ya tiene esa insignia
     const yaExiste = await prisma.tb_usuario_insignia.findFirst({
-      where: { id_usuario, id_insignia },
+      where: { id_usuario: parseInt(id_usuario), id_insignia: parseInt(id_insignia) },
     });
 
     if (yaExiste) {
@@ -56,8 +66,8 @@ export const asignarInsigniaAUsuario = async (req, res) => {
 
     const nuevaRelacion = await prisma.tb_usuario_insignia.create({
       data: {
-        id_usuario,
-        id_insignia,
+        id_usuario: parseInt(id_usuario),
+        id_insignia: parseInt(id_insignia),
         fecha_obtenida: new Date(),
       },
     });

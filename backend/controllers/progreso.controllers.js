@@ -26,8 +26,12 @@ export const crearProgreso = async (req, res) => {
       data: {
         id_usuario,
         id_curso,
-        estado: "no_iniciado", // estado fijo
+        estado: "iniciado", // 👈 corregido
         fecha_inicio: fecha_inicio ? new Date(fecha_inicio) : new Date(),
+      },
+      include: {
+        tb_cursos: true,  // 👈 incluir curso relacionado
+        tb_usuario: true, // 👈 incluir usuario relacionado
       },
     });
 
@@ -41,11 +45,15 @@ export const crearProgreso = async (req, res) => {
   }
 };
 
-
 // Listar todos los progresos
 export const listarProgresos = async (req, res) => {
   try {
-    const progresos = await prisma.tb_progreso.findMany({});
+    const progresos = await prisma.tb_progreso.findMany({
+      include: {
+        tb_cursos: true,
+        tb_usuario: true,
+      },
+    });
     return res.json(progresos);
   } catch (error) {
     console.error("Error en listarProgresos:", error);
@@ -61,7 +69,8 @@ export const obtenerProgresoUsuario = async (req, res) => {
     const progresos = await prisma.tb_progreso.findMany({
       where: { id_usuario: parseInt(id_usuario) },
       include: {
-        tb_cursos: true, // incluir curso relacionado
+        tb_cursos: true,  // incluir curso relacionado
+        tb_usuario: true, // incluir usuario
       },
     });
 
@@ -88,6 +97,10 @@ export const actualizarProgreso = async (req, res) => {
       data: {
         estado,
         fecha_actualizado: new Date(),
+      },
+      include: {
+        tb_cursos: true,  // 👈 incluir curso
+        tb_usuario: true, // 👈 incluir usuario
       },
     });
 

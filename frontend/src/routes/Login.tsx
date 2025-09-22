@@ -18,11 +18,10 @@ function Login() {
       const data = await res.json();
 
       if (res.ok) {
-        localStorage.setItem("usuario", JSON.stringify(data.usuario));
-        alert("✅ Login exitoso");
+        localStorage.setItem("usuario", JSON.stringify(data.usuario));  
         window.location.href = "/home";
       } else {
-        alert("❌ " + data.message);
+        alert(data.message);
       }
     } catch (err) {
       console.error(err);
@@ -33,7 +32,7 @@ function Login() {
   return (
     <div className="d-flex vh-100 bg-dark justify-content-center align-items-center">
       <div className="card p-4 shadow-lg" style={{ width: "400px" }}>
-        <h2 className="text-center mb-4">Escuela de programasion 🧑🏻‍💻</h2>
+        <h2 className="text-center mb-4">Escuela de programación  🧑🏻‍💻</h2>
         <form onSubmit={handleSubmit}>
           <div className="mb-3">
             <label className="form-label">Correo</label>
@@ -64,7 +63,7 @@ function Login() {
           </button>
         </form>
 
-        {/* 👇 Botón para ir a registro */}
+        {/*Botón para ir a registro */}
         <div className="text-center mt-3">
           <p className="mb-1">¿No tienes cuenta?</p>
           <Link to="/registro" className="btn btn-outline-primary w-100">

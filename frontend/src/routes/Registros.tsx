@@ -1,11 +1,12 @@
 import React, { useState } from "react";
 import type { ChangeEvent, FormEvent } from "react";
+import { crearUsuario } from "../servicios/usuarioService";
 
 function Registro() {
   const [formData, setFormData] = useState({
-    nombre: "",
-    email: "",
-    password: "",
+    Nombre: "",
+    Email: "",
+    Password: "",
   });
 
   // Manejar cambios en los inputs
@@ -14,11 +15,17 @@ function Registro() {
   };
 
   // Manejar el envío del formulario
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    console.log("📩 Datos enviados:", formData);
 
-    // Aquí haces la petición al backend con fetch o axios
+    try {
+      const nuevoUsuario = await crearUsuario(formData);
+      console.log("Usuario registrado:", nuevoUsuario);
+      alert("Usuario registrado con éxito ");
+      window.location.href = "/login"; // redirigir a login
+    } catch (error: any) {
+      alert("Error registrando usuario");
+    }
   };
 
   return (
@@ -37,8 +44,8 @@ function Registro() {
                   <input
                     type="text"
                     className="form-control"
-                    name="nombre"
-                    value={formData.nombre}
+                    name="Nombre"
+                    value={formData.Nombre}
                     onChange={handleChange}
                     required
                   />
@@ -50,8 +57,8 @@ function Registro() {
                   <input
                     type="email"
                     className="form-control"
-                    name="email"
-                    value={formData.email}
+                    name="Email"
+                    value={formData.Email}
                     onChange={handleChange}
                     required
                   />
@@ -63,8 +70,8 @@ function Registro() {
                   <input
                     type="password"
                     className="form-control"
-                    name="password"
-                    value={formData.password}
+                    name="Password"
+                    value={formData.Password}
                     onChange={handleChange}
                     required
                   />

@@ -1,18 +1,13 @@
-import { Card, Button } from "react-bootstrap";
-
-interface Curso {
-  id_curso: number;
-  titulo: string;
-  descripcion: string;
-  modulo: string;
-  duracion: number;
-}
+import { Card, Button, Badge } from "react-bootstrap";
+import { Link } from "react-router-dom";
+import type { Curso } from "../modelos/Curso";
 
 interface CursoCardProps {
   curso: Curso;
+  estado?: "iniciado" | "no_iniciado" | "completado";
 }
 
-function CursoCard({ curso }: CursoCardProps) {
+function CursoCard({ curso, estado }: CursoCardProps) {
   return (
     <Card className="h-100 shadow-sm">
       <Card.Body>
@@ -24,7 +19,21 @@ function CursoCard({ curso }: CursoCardProps) {
         <Card.Text>
           <strong>Duración:</strong> {curso.duracion} semanas
         </Card.Text>
-        <Button variant="primary">Ver más</Button>
+
+        {/* Lógica según estado */}
+        {estado === "iniciado" && (
+          <Link to={`/cursos/${curso.id_curso}`}>
+            <Button variant="success">Continuar curso</Button>
+          </Link>
+        )}
+    
+        {estado === "no_iniciado" && (
+          <Link to={`/cursos/${curso.id_curso}`}>
+            <Button variant="primary">Ver detalle</Button>
+          </Link>
+        )}
+
+        {estado === "completado" && <Badge bg="info">🏆 Completado</Badge>}
       </Card.Body>
     </Card>
   );
